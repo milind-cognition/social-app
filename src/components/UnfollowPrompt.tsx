@@ -41,7 +41,7 @@ export function UnfollowPrompt({
       control={control}
       title={_(msg`Unfollow ${name}?`)}
       description={_(
-        msg`Their posts will no longer appear in your Following feed. You can follow them again at any time.`,
+        msg`Their posts will no longer appear in your Following feed.`,
       )}
       onConfirm={onConfirm}
       confirmButtonCta={_(msg`Unfollow`)}
