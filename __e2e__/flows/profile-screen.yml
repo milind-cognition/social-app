@@ -29,6 +29,10 @@ appId: xyz.blueskyweb.app
     point: 65%,35% # dismiss the subscribe prompt
 - tapOn:
     id: "unfollowBtn"
+- tapOn:
+    id: "confirmBtn"
+- assertVisible:
+    id: "followBtn"
 
 # Can mute/unmute another user
 - tapOn:
