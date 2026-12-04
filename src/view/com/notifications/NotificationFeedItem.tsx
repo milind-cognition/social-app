@@ -55,6 +55,7 @@ import * as Toast from '#/view/com/util/Toast'
 import {PreviewableUserAvatar, UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, platform, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import {BellRinging_Filled_Corner0_Rounded as BellRingingIcon} from '#/components/icons/BellRinging'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {
@@ -750,6 +751,7 @@ function FollowBackButton({profile}: {profile: AppBskyActorDefs.ProfileView}) {
     profileShadow,
     'ProfileCard',
   )
+  const confirmUnfollow = useConfirmUnfollow()
 
   // Don't show button if not logged in or for own profile
   if (!hasSession || profile.did === currentAccount?.did) {
@@ -776,10 +778,7 @@ function FollowBackButton({profile}: {profile: AppBskyActorDefs.ProfileView}) {
     }
   }
 
-  const onPressUnfollow = async (e: GestureResponderEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-
+  const unfollow = async () => {
     try {
       await queueUnfollow()
       Toast.show(
@@ -794,6 +793,15 @@ function FollowBackButton({profile}: {profile: AppBskyActorDefs.ProfileView}) {
         Toast.show(_(msg`An issue occurred, please try again.`), 'xmark')
       }
     }
+  }
+
+  const onPressUnfollow = (e: GestureResponderEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    confirmUnfollow(
+      sanitizeDisplayName(profile.displayName || profile.handle),
+      unfollow,
+    )
   }
 
   // Don't show button if viewer data is missing or user is blocked

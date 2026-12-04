@@ -3,6 +3,7 @@ import {createContext, useContext, useMemo, useState} from 'react'
 import {type AgeAssuranceRedirectDialogState} from '#/components/ageAssurance/AgeAssuranceRedirectDialog'
 import * as Dialog from '#/components/Dialog'
 import {type Screen} from '#/components/dialogs/EmailDialog/types'
+import {type UnfollowConfirmDialogState} from '#/components/dialogs/UnfollowConfirm'
 
 type Control = Dialog.DialogControlProps
 
@@ -24,6 +25,7 @@ type ControlsContext = {
     share?: boolean
   }>
   ageAssuranceRedirectDialogControl: StatefulControl<AgeAssuranceRedirectDialogState>
+  unfollowConfirmDialogControl: StatefulControl<UnfollowConfirmDialogState>
 }
 
 const ControlsContext = createContext<ControlsContext | null>(null)
@@ -51,6 +53,8 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   }>()
   const ageAssuranceRedirectDialogControl =
     useStatefulDialogControl<AgeAssuranceRedirectDialogState>()
+  const unfollowConfirmDialogControl =
+    useStatefulDialogControl<UnfollowConfirmDialogState>()
 
   const ctx = useMemo<ControlsContext>(
     () => ({
@@ -60,6 +64,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       emailDialogControl,
       linkWarningDialogControl,
       ageAssuranceRedirectDialogControl,
+      unfollowConfirmDialogControl,
     }),
     [
       mutedWordsDialogControl,
@@ -68,6 +73,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       emailDialogControl,
       linkWarningDialogControl,
       ageAssuranceRedirectDialogControl,
+      unfollowConfirmDialogControl,
     ],
   )
 

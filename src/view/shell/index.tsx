@@ -31,6 +31,7 @@ import {InAppBrowserConsentDialog} from '#/components/dialogs/InAppBrowserConsen
 import {LinkWarningDialog} from '#/components/dialogs/LinkWarning'
 import {MutedWordsDialog} from '#/components/dialogs/MutedWords'
 import {SigninDialog} from '#/components/dialogs/Signin'
+import {UnfollowConfirmDialog} from '#/components/dialogs/UnfollowConfirm'
 import {
   Outlet as PolicyUpdateOverlayPortalOutlet,
   usePolicyUpdateContext,
@@ -107,6 +108,7 @@ function ShellInner() {
       <AgeAssuranceRedirectDialog />
       <InAppBrowserConsentDialog />
       <LinkWarningDialog />
+      <UnfollowConfirmDialog />
       <Lightbox />
 
       {/* Until policy update has been completed by the user, don't render anything that is portaled */}
