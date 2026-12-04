@@ -43,8 +43,10 @@ import {Check_Stroke2_Corner0_Rounded as Check} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {Link as InternalLink, type LinkProps} from '#/components/Link'
 import * as Pills from '#/components/Pills'
+import * as Prompt from '#/components/Prompt'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import type * as bsky from '#/types/bsky'
@@ -491,6 +493,7 @@ export function FollowButtonInner({
     position,
     contextProfileDid,
   )
+  const unfollowPromptControl = Prompt.usePromptControl()
   const isRound = Boolean(rest.shape && rest.shape === 'round')
 
   const onPressFollow = async (e: GestureResponderEvent) => {
@@ -515,9 +518,13 @@ export function FollowButtonInner({
     }
   }
 
-  const onPressUnfollow = async (e: GestureResponderEvent) => {
+  const onPressUnfollow = (e: GestureResponderEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    unfollowPromptControl.open()
+  }
+
+  const onConfirmUnfollow = async (e: GestureResponderEvent) => {
     try {
       await queueUnfollow()
       Toast.show(
@@ -593,6 +600,12 @@ export function FollowButtonInner({
           {isRound ? null : <ButtonText>{followLabel}</ButtonText>}
         </Button>
       )}
+      <UnfollowPrompt
+        control={unfollowPromptControl}
+        profile={profile}
+        moderation={moderation.ui('displayName')}
+        onConfirm={onConfirmUnfollow}
+      />
     </View>
   )
 }

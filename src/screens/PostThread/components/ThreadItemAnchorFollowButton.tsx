@@ -16,6 +16,8 @@ import {atoms as a, useBreakpoints} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {Check_Stroke2_Corner0_Rounded as Check} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
+import * as Prompt from '#/components/Prompt'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 
 export function ThreadItemAnchorFollowButton({did}: {did: string}) {
   const {data: profile, isLoading} = useProfileQuery({did})
@@ -41,6 +43,7 @@ function PostThreadFollowBtnLoaded({
     'PostThreadItem',
   )
   const requireAuth = useRequireAuth()
+  const unfollowPromptControl = Prompt.usePromptControl()
 
   const isFollowing = !!profile.viewer?.following
   const isFollowedBy = !!profile.viewer?.followedBy
@@ -79,6 +82,17 @@ function PostThreadFollowBtnLoaded({
     }
   }, [isFollowing, wasFollowing, navigation])
 
+  const onConfirmUnfollow = React.useCallback(async () => {
+    try {
+      await queueUnfollow()
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') {
+        logger.error('Failed to unfollow', {message: String(e)})
+        Toast.show(_(msg`There was an issue! ${e.toString()}`), 'xmark')
+      }
+    }
+  }, [_, queueUnfollow])
+
   const onPress = React.useCallback(() => {
     if (!isFollowing) {
       requireAuth(async () => {
@@ -92,48 +106,48 @@ function PostThreadFollowBtnLoaded({
         }
       })
     } else {
-      requireAuth(async () => {
-        try {
-          await queueUnfollow()
-        } catch (e: any) {
-          if (e?.name !== 'AbortError') {
-            logger.error('Failed to unfollow', {message: String(e)})
-            Toast.show(_(msg`There was an issue! ${e.toString()}`), 'xmark')
-          }
-        }
+      requireAuth(() => {
+        unfollowPromptControl.open()
       })
     }
-  }, [isFollowing, requireAuth, queueFollow, _, queueUnfollow])
+  }, [isFollowing, requireAuth, queueFollow, _, unfollowPromptControl])
 
   if (!showFollowBtn) return null
 
   return (
-    <Button
-      testID="followBtn"
-      label={_(msg`Follow ${profile.handle}`)}
-      onPress={onPress}
-      size="small"
-      variant="solid"
-      color={isFollowing ? 'secondary' : 'secondary_inverted'}
-      style={[a.rounded_full]}>
-      {gtMobile && (
-        <ButtonIcon
-          icon={isFollowing ? Check : Plus}
-          position="left"
-          size="sm"
-        />
-      )}
-      <ButtonText>
-        {!isFollowing ? (
-          isFollowedBy ? (
-            <Trans>Follow back</Trans>
-          ) : (
-            <Trans>Follow</Trans>
-          )
-        ) : (
-          <Trans>Following</Trans>
+    <>
+      <Button
+        testID="followBtn"
+        label={_(msg`Follow ${profile.handle}`)}
+        onPress={onPress}
+        size="small"
+        variant="solid"
+        color={isFollowing ? 'secondary' : 'secondary_inverted'}
+        style={[a.rounded_full]}>
+        {gtMobile && (
+          <ButtonIcon
+            icon={isFollowing ? Check : Plus}
+            position="left"
+            size="sm"
+          />
         )}
-      </ButtonText>
-    </Button>
+        <ButtonText>
+          {!isFollowing ? (
+            isFollowedBy ? (
+              <Trans>Follow back</Trans>
+            ) : (
+              <Trans>Follow</Trans>
+            )
+          ) : (
+            <Trans>Following</Trans>
+          )}
+        </ButtonText>
+      </Button>
+      <UnfollowPrompt
+        control={unfollowPromptControl}
+        profile={profile}
+        onConfirm={onConfirmUnfollow}
+      />
+    </>
   )
 }

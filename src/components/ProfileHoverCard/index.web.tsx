@@ -39,8 +39,10 @@ import {LiveStatus} from '#/components/live/LiveStatusDialog'
 import {Loader} from '#/components/Loader'
 import * as Pills from '#/components/Pills'
 import {Portal} from '#/components/Portal'
+import * as Prompt from '#/components/Prompt'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import {type ProfileHoverCardProps} from './types'
@@ -308,6 +310,20 @@ export function ProfileHoverCardInner(props: ProfileHoverCardProps) {
     dispatch('pressed')
   }, [])
 
+  const unfollowPromptControl = Prompt.usePromptControl()
+  const [pendingUnfollow, setPendingUnfollow] = React.useState<{
+    profile: AppBskyActorDefs.ProfileViewDetailed
+    onConfirm: () => void
+  } | null>(null)
+  const onRequestUnfollow = React.useCallback(
+    (profile: AppBskyActorDefs.ProfileViewDetailed, onConfirm: () => void) => {
+      setPendingUnfollow({profile, onConfirm})
+      dispatch('pressed')
+      unfollowPromptControl.open()
+    },
+    [unfollowPromptControl],
+  )
+
   const isVisible =
     currentState.stage === 'showing' ||
     currentState.stage === 'might-hide' ||
@@ -338,11 +354,21 @@ export function ProfileHoverCardInner(props: ProfileHoverCardProps) {
             onPointerEnter={onPointerEnterCard}
             onPointerLeave={onPointerLeaveCard}>
             <div style={{willChange: 'transform', ...animationStyle}}>
-              <Card did={props.did} hide={onPress} navigation={navigation} />
+              <Card
+                did={props.did}
+                hide={onPress}
+                navigation={navigation}
+                onRequestUnfollow={onRequestUnfollow}
+              />
             </div>
           </div>
         </Portal>
       )}
+      <UnfollowPrompt
+        control={unfollowPromptControl}
+        profile={pendingUnfollow?.profile ?? null}
+        onConfirm={() => pendingUnfollow?.onConfirm()}
+      />
     </View>
   )
 }
@@ -351,10 +377,15 @@ let Card = ({
   did,
   hide,
   navigation,
+  onRequestUnfollow,
 }: {
   did: string
   hide: () => void
   navigation: NavigationProp
+  onRequestUnfollow: (
+    profile: AppBskyActorDefs.ProfileViewDetailed,
+    onConfirm: () => void,
+  ) => void
 }): React.ReactNode => {
   const t = useTheme()
 
@@ -395,7 +426,12 @@ let Card = ({
             onPressOpenProfile={onPressOpenProfile}
           />
         ) : (
-          <Inner profile={data} moderationOpts={moderationOpts} hide={hide} />
+          <Inner
+            profile={data}
+            moderationOpts={moderationOpts}
+            hide={hide}
+            onRequestUnfollow={onRequestUnfollow}
+          />
         )
       ) : (
         <View
@@ -417,10 +453,15 @@ function Inner({
   profile,
   moderationOpts,
   hide,
+  onRequestUnfollow,
 }: {
   profile: AppBskyActorDefs.ProfileViewDetailed
   moderationOpts: ModerationOpts
   hide: () => void
+  onRequestUnfollow: (
+    profile: AppBskyActorDefs.ProfileViewDetailed,
+    onConfirm: () => void,
+  ) => void
 }) {
   const t = useTheme()
   const {_, i18n} = useLingui()
@@ -496,7 +537,11 @@ function Inner({
                   : _(msg`Follow`)
               }
               style={[a.rounded_full]}
-              onPress={profileShadow.viewer?.following ? unfollow : follow}>
+              onPress={
+                profileShadow.viewer?.following
+                  ? () => onRequestUnfollow(profile, unfollow)
+                  : follow
+              }>
               <ButtonIcon
                 position="left"
                 icon={profileShadow.viewer?.following ? Check : Plus}

@@ -38,6 +38,7 @@ import * as Prompt from '#/components/Prompt'
 import {RichText} from '#/components/RichText'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 import {VerificationCheckButton} from '#/components/verification/VerificationCheckButton'
 import {EditProfileDialog} from './EditProfileDialog'
 import {ProfileHeaderHandle} from './Handle'
@@ -230,6 +231,7 @@ export function HeaderStandardButtons({
   const [, queueUnblock] = useProfileBlockMutationQueue(profile)
   const editProfileControl = useDialogControl()
   const unblockPromptControl = Prompt.usePromptControl()
+  const unfollowPromptControl = Prompt.usePromptControl()
 
   const isMe = currentAccount?.did === profile.did
 
@@ -260,28 +262,32 @@ export function HeaderStandardButtons({
 
   const onPressUnfollow = () => {
     playHaptic()
-    requireAuth(async () => {
-      try {
-        await queueUnfollow()
-        onUnfollow?.()
-        Toast.show(
-          _(
-            msg`No longer following ${sanitizeDisplayName(
-              profile.displayName || profile.handle,
-              moderation.ui('displayName'),
-            )}`,
-          ),
-          {type: 'default'},
-        )
-      } catch (e: any) {
-        if (e?.name !== 'AbortError') {
-          logger.error('Failed to unfollow', {message: String(e)})
-          Toast.show(_(msg`There was an issue! ${e.toString()}`), {
-            type: 'error',
-          })
-        }
-      }
+    requireAuth(() => {
+      unfollowPromptControl.open()
     })
+  }
+
+  const unfollowAccount = async () => {
+    try {
+      await queueUnfollow()
+      onUnfollow?.()
+      Toast.show(
+        _(
+          msg`No longer following ${sanitizeDisplayName(
+            profile.displayName || profile.handle,
+            moderation.ui('displayName'),
+          )}`,
+        ),
+        {type: 'default'},
+      )
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') {
+        logger.error('Failed to unfollow', {message: String(e)})
+        Toast.show(_(msg`There was an issue! ${e.toString()}`), {
+          type: 'error',
+        })
+      }
+    }
   }
 
   const unblockAccount = async () => {
@@ -393,6 +399,13 @@ export function HeaderStandardButtons({
         onConfirm={unblockAccount}
         confirmButtonCta={_(msg`Unblock`)}
         confirmButtonColor="negative"
+      />
+
+      <UnfollowPrompt
+        control={unfollowPromptControl}
+        profile={profile}
+        moderation={moderation.ui('displayName')}
+        onConfirm={unfollowAccount}
       />
     </>
   )
