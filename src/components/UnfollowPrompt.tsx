@@ -1,9 +1,11 @@
+import {useMemo} from 'react'
 import {type GestureResponderEvent} from 'react-native'
-import {type ModerationUI} from '@atproto/api'
+import {moderateProfile, type ModerationUI} from '@atproto/api'
 import {msg} from '@lingui/macro'
 import {useLingui} from '@lingui/react'
 
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {type DialogOuterProps} from '#/components/Dialog'
 import * as Prompt from '#/components/Prompt'
 import type * as bsky from '#/types/bsky'
@@ -15,14 +17,24 @@ export function UnfollowPrompt({
   onConfirm,
 }: {
   control: DialogOuterProps['control']
-  profile: Pick<bsky.profile.AnyProfileView, 'displayName' | 'handle'>
+  profile: bsky.profile.AnyProfileView | null
   moderation?: ModerationUI
   onConfirm: (e: GestureResponderEvent) => void
 }) {
   const {_} = useLingui()
-  const name =
-    sanitizeDisplayName(profile.displayName || profile.handle, moderation) ||
-    profile.handle
+  const moderationOpts = useModerationOpts()
+  const displayNameModeration = useMemo(() => {
+    if (moderation) return moderation
+    if (!profile || !moderationOpts) return undefined
+    return moderateProfile(profile, moderationOpts).ui('displayName')
+  }, [moderation, profile, moderationOpts])
+
+  const name = profile
+    ? sanitizeDisplayName(
+        profile.displayName || profile.handle,
+        displayNameModeration,
+      ) || profile.handle
+    : ''
 
   return (
     <Prompt.Basic

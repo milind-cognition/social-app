@@ -366,7 +366,7 @@ export function ProfileHoverCardInner(props: ProfileHoverCardProps) {
       )}
       <UnfollowPrompt
         control={unfollowPromptControl}
-        profile={pendingUnfollow?.profile ?? {handle: ''}}
+        profile={pendingUnfollow?.profile ?? null}
         onConfirm={() => pendingUnfollow?.onConfirm()}
       />
     </View>
