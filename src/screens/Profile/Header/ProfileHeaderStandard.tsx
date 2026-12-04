@@ -28,6 +28,7 @@ import {SubscribeProfileButton} from '#/components/activity-notifications/Subscr
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useDialogControl} from '#/components/Dialog'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import {MessageProfileButton} from '#/components/dms/MessageProfileButton'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {
@@ -223,6 +224,7 @@ export function HeaderStandardButtons({
   const {hasSession, currentAccount} = useSession()
   const playHaptic = useHaptics()
   const requireAuth = useRequireAuth()
+  const confirmUnfollow = useConfirmUnfollow()
   const [queueFollow, queueUnfollow] = useProfileFollowMutationQueue(
     profile,
     'ProfileHeader',
@@ -258,8 +260,7 @@ export function HeaderStandardButtons({
     })
   }
 
-  const onPressUnfollow = () => {
-    playHaptic()
+  const unfollow = () => {
     requireAuth(async () => {
       try {
         await queueUnfollow()
@@ -282,6 +283,17 @@ export function HeaderStandardButtons({
         }
       }
     })
+  }
+
+  const onPressUnfollow = () => {
+    playHaptic()
+    confirmUnfollow(
+      sanitizeDisplayName(
+        profile.displayName || profile.handle,
+        moderation.ui('displayName'),
+      ),
+      unfollow,
+    )
   }
 
   const unblockAccount = async () => {

@@ -4,6 +4,7 @@ import {msg, Trans} from '@lingui/macro'
 import {useLingui} from '@lingui/react'
 import {useNavigation} from '@react-navigation/native'
 
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {logger} from '#/logger'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {
@@ -14,6 +15,7 @@ import {useRequireAuth} from '#/state/session'
 import * as Toast from '#/view/com/util/Toast'
 import {atoms as a, useBreakpoints} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import {Check_Stroke2_Corner0_Rounded as Check} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 
@@ -40,6 +42,7 @@ function PostThreadFollowBtnLoaded({
     profile,
     'PostThreadItem',
   )
+  const confirmUnfollow = useConfirmUnfollow()
   const requireAuth = useRequireAuth()
 
   const isFollowing = !!profile.viewer?.following
@@ -92,18 +95,31 @@ function PostThreadFollowBtnLoaded({
         }
       })
     } else {
-      requireAuth(async () => {
-        try {
-          await queueUnfollow()
-        } catch (e: any) {
-          if (e?.name !== 'AbortError') {
-            logger.error('Failed to unfollow', {message: String(e)})
-            Toast.show(_(msg`There was an issue! ${e.toString()}`), 'xmark')
-          }
-        }
-      })
+      confirmUnfollow(
+        sanitizeDisplayName(profile.displayName || profile.handle),
+        () =>
+          requireAuth(async () => {
+            try {
+              await queueUnfollow()
+            } catch (e: any) {
+              if (e?.name !== 'AbortError') {
+                logger.error('Failed to unfollow', {message: String(e)})
+                Toast.show(_(msg`There was an issue! ${e.toString()}`), 'xmark')
+              }
+            }
+          }),
+      )
     }
-  }, [isFollowing, requireAuth, queueFollow, _, queueUnfollow])
+  }, [
+    isFollowing,
+    requireAuth,
+    queueFollow,
+    _,
+    queueUnfollow,
+    confirmUnfollow,
+    profile.displayName,
+    profile.handle,
+  ])
 
   if (!showFollowBtn) return null
 

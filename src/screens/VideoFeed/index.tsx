@@ -88,6 +88,7 @@ import {Header} from '#/screens/VideoFeed/components/Header'
 import {atoms as a, ios, platform, ThemeProvider, useTheme} from '#/alf'
 import {setSystemUITheme} from '#/alf/util/systemUI'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import {Divider} from '#/components/Divider'
 import {ArrowLeft_Stroke2_Corner0_Rounded as ArrowLeftIcon} from '#/components/icons/Arrow'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
@@ -741,6 +742,7 @@ function Overlay({
     profile,
     'ImmersiveVideo',
   )
+  const confirmUnfollow = useConfirmUnfollow()
 
   const rkey = new AtUri(post.uri).rkey
   const record = bsky.dangerousIsType<AppBskyFeedPost.Record>(
@@ -866,7 +868,12 @@ function Overlay({
                       style={[a.mb_xs]}
                       onPress={() =>
                         profile.viewer?.following
-                          ? queueUnfollow()
+                          ? confirmUnfollow(
+                              sanitizeDisplayName(
+                                profile.displayName || profile.handle,
+                              ),
+                              () => queueUnfollow(),
+                            )
                           : queueFollow()
                       }>
                       {!!profile.viewer?.following && (

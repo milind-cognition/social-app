@@ -3,11 +3,13 @@ import {msg} from '@lingui/macro'
 import {useLingui} from '@lingui/react'
 
 import {type LogEvents} from '#/lib/statsig/statsig'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {logger} from '#/logger'
 import {type Shadow} from '#/state/cache/types'
 import {useProfileFollowMutationQueue} from '#/state/queries/profile'
 import {useRequireAuth} from '#/state/session'
 import * as Toast from '#/view/com/util/Toast'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import type * as bsky from '#/types/bsky'
 
 export function useFollowMethods({
@@ -24,6 +26,7 @@ export function useFollowMethods({
     profile,
     logContext,
   )
+  const confirmUnfollow = useConfirmUnfollow()
 
   const follow = React.useCallback(() => {
     requireAuth(async () => {
@@ -39,19 +42,30 @@ export function useFollowMethods({
   }, [_, queueFollow, requireAuth])
 
   const unfollow = React.useCallback(() => {
-    requireAuth(async () => {
-      try {
-        await queueUnfollow()
-      } catch (e: any) {
-        logger.error(`useFollowMethods: failed to unfollow`, {
-          message: String(e),
-        })
-        if (e?.name !== 'AbortError') {
-          Toast.show(_(msg`An issue occurred, please try again.`), 'xmark')
-        }
-      }
-    })
-  }, [_, queueUnfollow, requireAuth])
+    confirmUnfollow(
+      sanitizeDisplayName(profile.displayName || profile.handle),
+      () =>
+        requireAuth(async () => {
+          try {
+            await queueUnfollow()
+          } catch (e: any) {
+            logger.error(`useFollowMethods: failed to unfollow`, {
+              message: String(e),
+            })
+            if (e?.name !== 'AbortError') {
+              Toast.show(_(msg`An issue occurred, please try again.`), 'xmark')
+            }
+          }
+        }),
+    )
+  }, [
+    _,
+    queueUnfollow,
+    requireAuth,
+    confirmUnfollow,
+    profile.displayName,
+    profile.handle,
+  ])
 
   return {
     follow,

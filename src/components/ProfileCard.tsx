@@ -39,6 +39,7 @@ import {
   type ButtonProps,
   ButtonText,
 } from '#/components/Button'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import {Check_Stroke2_Corner0_Rounded as Check} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {Link as InternalLink, type LinkProps} from '#/components/Link'
@@ -491,6 +492,7 @@ export function FollowButtonInner({
     position,
     contextProfileDid,
   )
+  const confirmUnfollow = useConfirmUnfollow()
   const isRound = Boolean(rest.shape && rest.shape === 'round')
 
   const onPressFollow = async (e: GestureResponderEvent) => {
@@ -515,9 +517,7 @@ export function FollowButtonInner({
     }
   }
 
-  const onPressUnfollow = async (e: GestureResponderEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const unfollow = async (e: GestureResponderEvent) => {
     try {
       await queueUnfollow()
       Toast.show(
@@ -534,6 +534,18 @@ export function FollowButtonInner({
         Toast.show(_(msg`An issue occurred, please try again.`), 'xmark')
       }
     }
+  }
+
+  const onPressUnfollow = (e: GestureResponderEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    confirmUnfollow(
+      sanitizeDisplayName(
+        profile.displayName || profile.handle,
+        moderation.ui('displayName'),
+      ),
+      () => unfollow(e),
+    )
   }
 
   const unfollowLabel = _(

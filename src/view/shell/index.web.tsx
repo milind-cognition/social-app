@@ -20,6 +20,7 @@ import {EmailDialog} from '#/components/dialogs/EmailDialog'
 import {LinkWarningDialog} from '#/components/dialogs/LinkWarning'
 import {MutedWordsDialog} from '#/components/dialogs/MutedWords'
 import {SigninDialog} from '#/components/dialogs/Signin'
+import {UnfollowConfirmDialog} from '#/components/dialogs/UnfollowConfirm'
 import {useWelcomeModal} from '#/components/hooks/useWelcomeModal'
 import {
   Outlet as PolicyUpdateOverlayPortalOutlet,
@@ -82,6 +83,7 @@ function ShellInner() {
       <EmailDialog />
       <AgeAssuranceRedirectDialog />
       <LinkWarningDialog />
+      <UnfollowConfirmDialog />
       <Lightbox />
 
       {welcomeModalControl.isOpen && (

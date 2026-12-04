@@ -10,6 +10,7 @@ import {HITSLOP_20} from '#/lib/constants'
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
 import {shareText, shareUrl} from '#/lib/sharing'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {isWeb} from '#/platform/detection'
@@ -28,6 +29,7 @@ import * as Toast from '#/view/com/util/Toast'
 import {Button, ButtonIcon} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {StarterPackDialog} from '#/components/dialogs/StarterPackDialog'
+import {useConfirmUnfollow} from '#/components/dialogs/UnfollowConfirm'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon} from '#/components/icons/CircleCheck'
@@ -86,6 +88,7 @@ let ProfileMenu = ({
     profile,
     'ProfileMenu',
   )
+  const confirmUnfollow = useConfirmUnfollow()
 
   const blockPromptControl = Prompt.usePromptControl()
   const loggedOutWarningPromptControl = Prompt.usePromptControl()
@@ -185,7 +188,7 @@ let ProfileMenu = ({
     }
   }, [_, queueFollow])
 
-  const onPressUnfollowAccount = React.useCallback(async () => {
+  const unfollowAccount = React.useCallback(async () => {
     try {
       await queueUnfollow()
       Toast.show(_(msg({message: 'Account unfollowed', context: 'toast'})))
@@ -196,6 +199,13 @@ let ProfileMenu = ({
       }
     }
   }, [_, queueUnfollow])
+
+  const onPressUnfollowAccount = React.useCallback(() => {
+    confirmUnfollow(
+      sanitizeDisplayName(profile.displayName || profile.handle),
+      unfollowAccount,
+    )
+  }, [confirmUnfollow, profile.displayName, profile.handle, unfollowAccount])
 
   const onPressReportAccount = React.useCallback(() => {
     reportDialogControl.open()
