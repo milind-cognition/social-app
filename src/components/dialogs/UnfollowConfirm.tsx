@@ -29,9 +29,13 @@ export function UnfollowConfirmDialog() {
   return (
     <Prompt.Basic
       control={unfollowConfirmDialogControl.control}
-      title={_(msg`Unfollow ${value?.displayName ?? ''}?`)}
+      title={
+        value?.displayName
+          ? _(msg`Unfollow ${value.displayName}?`)
+          : _(msg`Unfollow this account?`)
+      }
       description={_(
-        msg`Their posts will no longer appear in your Following feed. You can follow them again at any time.`,
+        msg`Their posts will no longer appear in your Following feed.`,
       )}
       confirmButtonCta={_(msg`Unfollow`)}
       confirmButtonColor="negative"
