@@ -55,6 +55,7 @@ import {
   useReportDialogControl,
 } from '#/components/moderation/ReportDialog'
 import * as Prompt from '#/components/Prompt'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 import {useFullVerificationState} from '#/components/verification'
 import {VerificationCreatePrompt} from '#/components/verification/VerificationCreatePrompt'
 import {VerificationRemovePrompt} from '#/components/verification/VerificationRemovePrompt'
@@ -215,6 +216,7 @@ let ProfileMenu = ({
 
   const verificationCreatePromptControl = Prompt.usePromptControl()
   const verificationRemovePromptControl = Prompt.usePromptControl()
+  const unfollowPromptControl = Prompt.usePromptControl()
   const currentAccountVerifications =
     profile.verification?.verifications?.filter(v => {
       return v.issuer === currentAccount?.did
@@ -293,7 +295,7 @@ let ProfileMenu = ({
                         }
                         onPress={
                           isFollowing
-                            ? onPressUnfollowAccount
+                            ? unfollowPromptControl.open
                             : onPressFollowAccount
                         }>
                         <Menu.ItemText>
@@ -505,6 +507,12 @@ let ProfileMenu = ({
         )}
         onConfirm={onPressShare}
         confirmButtonCta={_(msg`Share anyway`)}
+      />
+
+      <UnfollowPrompt
+        control={unfollowPromptControl}
+        profile={profile}
+        onConfirm={onPressUnfollowAccount}
       />
 
       <VerificationCreatePrompt

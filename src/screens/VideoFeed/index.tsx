@@ -99,8 +99,10 @@ import {Link} from '#/components/Link'
 import {ListFooter} from '#/components/Lists'
 import * as Hider from '#/components/moderation/Hider'
 import {PostControls} from '#/components/PostControls'
+import * as Prompt from '#/components/Prompt'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 import * as bsky from '#/types/bsky'
 import {Scrubber, VIDEO_PLAYER_BOTTOM_INSET} from './components/Scrubber'
 
@@ -741,6 +743,7 @@ function Overlay({
     profile,
     'ImmersiveVideo',
   )
+  const unfollowPromptControl = Prompt.usePromptControl()
 
   const rkey = new AtUri(post.uri).rkey
   const record = bsky.dangerousIsType<AppBskyFeedPost.Record>(
@@ -866,7 +869,7 @@ function Overlay({
                       style={[a.mb_xs]}
                       onPress={() =>
                         profile.viewer?.following
-                          ? queueUnfollow()
+                          ? unfollowPromptControl.open()
                           : queueFollow()
                       }>
                       {!!profile.viewer?.following && (
@@ -881,6 +884,11 @@ function Overlay({
                       </ButtonText>
                     </Button>
                   )}
+                <UnfollowPrompt
+                  control={unfollowPromptControl}
+                  profile={profile}
+                  onConfirm={queueUnfollow}
+                />
               </View>
               {record?.text?.trim() && (
                 <ExpandableRichTextView

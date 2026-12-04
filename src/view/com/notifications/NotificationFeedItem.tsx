@@ -70,9 +70,11 @@ import {VerifiedCheck} from '#/components/icons/VerifiedCheck'
 import {InlineLinkText, Link} from '#/components/Link'
 import * as MediaPreview from '#/components/MediaPreview'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
+import * as Prompt from '#/components/Prompt'
 import {Notification as StarterPackCard} from '#/components/StarterPack/StarterPackCard'
 import {SubtleHover} from '#/components/SubtleHover'
 import {Text} from '#/components/Typography'
+import {UnfollowPrompt} from '#/components/UnfollowPrompt'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import * as bsky from '#/types/bsky'
@@ -750,6 +752,7 @@ function FollowBackButton({profile}: {profile: AppBskyActorDefs.ProfileView}) {
     profileShadow,
     'ProfileCard',
   )
+  const unfollowPromptControl = Prompt.usePromptControl()
 
   // Don't show button if not logged in or for own profile
   if (!hasSession || profile.did === currentAccount?.did) {
@@ -776,10 +779,13 @@ function FollowBackButton({profile}: {profile: AppBskyActorDefs.ProfileView}) {
     }
   }
 
-  const onPressUnfollow = async (e: GestureResponderEvent) => {
+  const onPressUnfollow = (e: GestureResponderEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    unfollowPromptControl.open()
+  }
 
+  const onConfirmUnfollow = async () => {
     try {
       await queueUnfollow()
       Toast.show(
@@ -843,6 +849,11 @@ function FollowBackButton({profile}: {profile: AppBskyActorDefs.ProfileView}) {
           </ButtonText>
         </Button>
       )}
+      <UnfollowPrompt
+        control={unfollowPromptControl}
+        profile={profile}
+        onConfirm={onConfirmUnfollow}
+      />
     </View>
   )
 }
